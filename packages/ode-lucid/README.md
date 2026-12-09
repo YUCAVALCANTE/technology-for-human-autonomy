@@ -8,13 +8,14 @@ Estrutura `src`, setuptools, licença, verificações e build derivados de
 
 ## Instalação e uso
 
-Python 3.11 ou superior. Na raiz deste repositório:
+Python 3.11 ou superior. A versão alpha está no PyPI como pré-release, por isso o `--pre`:
 
 ```sh
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv/Scripts/Activate.ps1
-python -m pip install ./packages/ode-lucid
+python -m pip install --pre ode-lucid
+# ou, a partir de um clone deste repositório: python -m pip install ./packages/ode-lucid
 ode-lucid documento.pdf relatorio
 ode-lucid documento.docx relatorio-docx --lang pt-BR
 ```
@@ -94,8 +95,9 @@ Nenhum documento pessoal é incluído.
 
 ## Gate de liberação
 
-A CI testa e produz wheel/sdist. Publicação no PyPI e encerramento da issue devem
-aguardar a revisão descrita em [ACCESSIBILITY.md](ACCESSIBILITY.md).
-Não há publicação automática a partir deste repositório de portfólio. Ao mover o
-pacote para `ode-lucid`, configurar o fluxo Trusted Publishing do template com
-TestPyPI e aprovação no ambiente PyPI após completar o gate.
+A CI testa e produz wheel/sdist. Versões alpha (`0.1.0aN`) são publicadas no PyPI como
+pré-release pelo workflow `publish-lucid.yml`, com Trusted Publishing, quando uma tag
+`lucid-v<versão>` é enviada; a tag precisa coincidir com a versão do `pyproject.toml`.
+A versão estável 0.1.0 e o encerramento da issue continuam aguardando a revisão
+descrita em [ACCESSIBILITY.md](ACCESSIBILITY.md). Ao mover o pacote para `ode-lucid`,
+levar o fluxo para lá com TestPyPI e aprovação no ambiente PyPI.
