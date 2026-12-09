@@ -16,11 +16,11 @@ pessoas e nenhuma decisão clínica, jurídica ou administrativa automatizada.
 
 | # | Projeto | Natureza | O que resolve | Repositório / distribuição | Ciclo até a v0.1 | Status |
 |---|---|---|---|---|---|---|
-| 01 | **Iris** · Accessible Data Visualization | pacote | Gráficos e tabelas navegáveis por teclado e leitor de tela, com resumo estatístico exato | `ode-iris` | 05/04/2027 → 18/04/2027 (2 sem.) | especificado |
+| 01 | **Iris** · Accessible Data Visualization | pacote | Gráficos e tabelas navegáveis por teclado e leitor de tela, com resumo estatístico exato | `iris-charts` | 05/04/2027 → 18/04/2027 (2 sem.) | especificado |
 | 02 | **Lucid** · Accessible Document Engine | pacote | Audita PDFs e DOCX e gera HTML com origem e avisos de lacunas | [lucid-docs](packages/lucid-docs) · [PyPI](https://pypi.org/project/lucid-docs/) | 19/04/2027 → 02/05/2027 (2 sem.) | alpha; revisão com leitor de tela pendente |
-| 03 | **Clara** · Plain Language Intelligence | pacote | Mede a complexidade de textos públicos e confere se a revisão preservou fatos e prazos | `ode-clara` | 03/05/2027 → 09/05/2027 (1 sem.) | especificado |
-| 04 | **Veil** · Privacy & Personal Data Protection | pacote | Detecta e reduz a exposição acidental de dados pessoais em arquivos e textos, localmente | `ode-veil` | 10/05/2027 → 16/05/2027 (1 sem.) | especificado |
-| 05 | **Sentinel** · Consumer Safety Intelligence | pacote | Cruza produto e lote com recalls e alertas oficiais, indicando a data de atualização | `ode-sentinel` | 17/05/2027 → 30/05/2027 (2 sem.) | especificado |
+| 03 | **Clara** · Plain Language Intelligence | pacote | Mede a complexidade de textos públicos e confere se a revisão preservou fatos e prazos | `clara-text` | 03/05/2027 → 09/05/2027 (1 sem.) | especificado |
+| 04 | **Veil** · Privacy & Personal Data Protection | pacote | Detecta e reduz a exposição acidental de dados pessoais em arquivos e textos, localmente | `veil-scan` | 10/05/2027 → 16/05/2027 (1 sem.) | especificado |
+| 05 | **Sentinel** · Consumer Safety Intelligence | pacote | Cruza produto e lote com recalls e alertas oficiais, indicando a data de atualização | `sentinel-recall` | 17/05/2027 → 30/05/2027 (2 sem.) | especificado |
 | 06 | **Civitas** · Open Civic Rights Intelligence Engine | plataforma | Ajuda cidadãos a localizar direitos e serviços públicos com regras versionadas e revisadas | `project-civitas` | 31/05/2027 → 08/08/2027 (10 sem.) | especificado |
 | 07 | **Asclepius** · Open Medication Access Intelligence | plataforma | Informação oficial sobre acesso a medicamentos: apresentações, programas e preços | `project-asclepius` | 09/08/2027 → 31/10/2027 (12 sem.) | especificado |
 | 08 | **Atlas Human** · Skills & Career Transition Engine | plataforma | Caminhos de aprendizagem entre ocupações a partir de competências, com explicações | `project-atlas-human` | 01/11/2027 → 09/01/2028 (10 sem.) | especificado |

@@ -25,7 +25,7 @@ versão aprovada no gate.
 
 ### 01 · Iris — Accessible Data Visualization
 
-**Natureza:** pacote · **Ciclo:** 05/04/2027 a 18/04/2027 (2 semanas) · **Repositório:** `ode-iris`
+**Natureza:** pacote · **Ciclo:** 05/04/2027 a 18/04/2027 (2 semanas) · **Repositório:** `iris-charts`
 
 **Pergunta:** Como permitir que uma pessoa explore dados e gráficos sem depender exclusivamente da visão?
 
@@ -64,7 +64,7 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 ### 03 · Clara — Plain Language Intelligence
 
-**Natureza:** pacote · **Ciclo:** 03/05/2027 a 09/05/2027 (1 semana) · **Repositório:** `ode-clara`
+**Natureza:** pacote · **Ciclo:** 03/05/2027 a 09/05/2027 (1 semana) · **Repositório:** `clara-text`
 
 **Pergunta:** Como reduzir a complexidade de um texto sem alterar obrigações, valores e significado?
 
@@ -81,7 +81,7 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 ### 04 · Veil — Privacy & Personal Data Protection
 
-**Natureza:** pacote · **Ciclo:** 10/05/2027 a 16/05/2027 (1 semana) · **Repositório:** `ode-veil`
+**Natureza:** pacote · **Ciclo:** 10/05/2027 a 16/05/2027 (1 semana) · **Repositório:** `veil-scan`
 
 **Pergunta:** Como detectar e reduzir exposição acidental de dados pessoais antes de compartilhar arquivos?
 
@@ -98,7 +98,7 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 ### 05 · Sentinel — Consumer Safety Intelligence
 
-**Natureza:** pacote · **Ciclo:** 17/05/2027 a 30/05/2027 (2 semanas) · **Repositório:** `ode-sentinel`
+**Natureza:** pacote · **Ciclo:** 17/05/2027 a 30/05/2027 (2 semanas) · **Repositório:** `sentinel-recall`
 
 **Pergunta:** Como cruzar identificação e lote de um produto com alertas sanitários oficiais?
 
