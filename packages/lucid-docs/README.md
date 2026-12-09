@@ -1,8 +1,9 @@
 # Lucid — Accessible Document Engine
 
 Implementação inicial da [issue #2](https://github.com/YUCAVALCANTE/technology-for-human-autonomy/issues/2).
-Versão **0.1.0a1**, ainda sem liberação estável: revisão com leitor de tela pendente.
-Pacote independente em `packages/ode-lucid` enquanto o repositório `ode-lucid` não é provisionado.
+Versão **0.1.0a2**, ainda sem liberação estável: revisão com leitor de tela pendente.
+No PyPI como `lucid-docs`; a primeira alpha (0.1.0a1) saiu com o nome `ode-lucid`, hoje
+substituído. Pacote independente em `packages/lucid-docs` enquanto não ganha repositório próprio.
 Estrutura `src`, setuptools, licença, verificações e build derivados de
 [`ode-template`](https://github.com/YUCAVALCANTE/ode-template).
 
@@ -14,10 +15,10 @@ Python 3.11 ou superior. A versão alpha está no PyPI como pré-release, por is
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv/Scripts/Activate.ps1
-python -m pip install --pre ode-lucid
-# ou, a partir de um clone deste repositório: python -m pip install ./packages/ode-lucid
-ode-lucid documento.pdf relatorio
-ode-lucid documento.docx relatorio-docx --lang pt-BR
+python -m pip install --pre lucid-docs
+# ou, a partir de um clone deste repositório: python -m pip install ./packages/lucid-docs
+lucid-docs documento.pdf relatorio
+lucid-docs documento.docx relatorio-docx --lang pt-BR
 ```
 
 A pasta de saída deve ser nova e sua pasta pai deve existir. Abra `relatorio/index.html`
@@ -26,7 +27,7 @@ servidor ou requisições externas. A CLI retorna 0 no sucesso (inclusive com la
 registradas) e 2 no erro. Não registra texto do documento em mensagens de diagnóstico.
 
 ```python
-from ode_lucid import convert
+from lucid_docs import convert
 
 html = convert("documento.pdf", "relatorio")
 ```
@@ -77,7 +78,7 @@ nem limites de recursos. Use somente entradas confiáveis nesta versão local.
 ## Desenvolvimento e casos de referência
 
 ```sh
-cd packages/ode-lucid
+cd packages/lucid-docs
 python -m pip install -e ".[dev]"
 ruff check .
 ruff format --check .
@@ -99,5 +100,5 @@ A CI testa e produz wheel/sdist. Versões alpha (`0.1.0aN`) são publicadas no P
 pré-release pelo workflow `publish-lucid.yml`, com Trusted Publishing, quando uma tag
 `lucid-v<versão>` é enviada; a tag precisa coincidir com a versão do `pyproject.toml`.
 A versão estável 0.1.0 e o encerramento da issue continuam aguardando a revisão
-descrita em [ACCESSIBILITY.md](ACCESSIBILITY.md). Ao mover o pacote para `ode-lucid`,
+descrita em [ACCESSIBILITY.md](ACCESSIBILITY.md). Ao mover o pacote para um repositório próprio,
 levar o fluxo para lá com TestPyPI e aprovação no ambiente PyPI.

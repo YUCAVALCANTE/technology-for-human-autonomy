@@ -2,14 +2,14 @@ name: Lucid CI
 on:
   push:
     branches: [main]
-    paths: ['packages/ode-lucid/**', '.github/workflows/lucid.yml']
+    paths: ['packages/lucid-docs/**', '.github/workflows/lucid.yml']
   pull_request:
-    paths: ['packages/ode-lucid/**', '.github/workflows/lucid.yml']
+    paths: ['packages/lucid-docs/**', '.github/workflows/lucid.yml']
 permissions:
   contents: read
 defaults:
   run:
-    working-directory: packages/ode-lucid
+    working-directory: packages/lucid-docs
 jobs:
   test:
     strategy:
@@ -44,9 +44,9 @@ jobs:
           python -m venv /tmp/lucid-wheel
           /tmp/lucid-wheel/bin/pip install dist/*.whl
           cd /tmp
-          /tmp/lucid-wheel/bin/python -c "import ode_lucid; print(ode_lucid.__version__)"
-          /tmp/lucid-wheel/bin/ode-lucid --help
+          /tmp/lucid-wheel/bin/python -c "import lucid_docs; print(lucid_docs.__version__)"
+          /tmp/lucid-wheel/bin/lucid-docs --help
       - uses: actions/upload-artifact@v7
         with:
-          name: ode-lucid-dist
-          path: packages/ode-lucid/dist/
+          name: lucid-docs-dist
+          path: packages/lucid-docs/dist/

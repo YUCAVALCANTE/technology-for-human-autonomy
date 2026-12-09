@@ -11,7 +11,7 @@ from docx import Document
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen.canvas import Canvas
 
-from ode_lucid import DocumentError, convert
+from lucid_docs import DocumentError, convert
 
 
 class HTML(HTMLParser):
@@ -170,14 +170,14 @@ def test_image_only_pdf(tmp_path):
 
 def test_cli(docx, tmp_path):
     result = subprocess.run(
-        [sys.executable, "-m", "ode_lucid", str(docx), str(tmp_path / "cli")],
+        [sys.executable, "-m", "lucid_docs", str(docx), str(tmp_path / "cli")],
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "cli" / "index.html").exists()
     result = subprocess.run(
-        [sys.executable, "-m", "ode_lucid", str(docx), str(tmp_path / "cli")],
+        [sys.executable, "-m", "lucid_docs", str(docx), str(tmp_path / "cli")],
         capture_output=True,
         text=True,
     )

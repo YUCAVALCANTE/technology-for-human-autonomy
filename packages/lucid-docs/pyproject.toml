@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ode-lucid"
-version = "0.1.0a1"
+name = "lucid-docs"
+version = "0.1.0a2"
 description = "Local PDF and DOCX evidence extraction and semantic HTML"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,13 +17,13 @@ dependencies = ["pypdf>=5,<7", "python-docx>=1.2,<2"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "reportlab>=4", "build", "twine"]
 
 [project.scripts]
-ode-lucid = "ode_lucid.cli:main"
+lucid-docs = "lucid_docs.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ode_lucid = ["py.typed"]
+lucid_docs = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

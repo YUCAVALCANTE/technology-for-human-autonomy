@@ -9,15 +9,15 @@ local por padrão, nenhum dado pessoal em logs ou repositórios, acessibilidade 
 pessoas e nenhuma decisão clínica, jurídica ou administrativa automatizada.
 
 > **Status (09/12/2026):** propostas e documentação, com implementação inicial do
-> [Lucid](packages/ode-lucid) em versão alpha. Nenhum sistema foi publicado ou validado
-> com usuários. As datas abaixo são metas de planejamento, revisadas mensalmente.
+> [Lucid](packages/lucid-docs) em versão alpha, publicada no PyPI como `lucid-docs`. Nenhum
+> sistema foi validado com usuários. As datas abaixo são metas de planejamento, revisadas mensalmente.
 
 ## Os projetos
 
 | # | Projeto | Natureza | O que resolve | Repositório / distribuição | Ciclo até a v0.1 | Status |
 |---|---|---|---|---|---|---|
 | 01 | **Iris** · Accessible Data Visualization | pacote | Gráficos e tabelas navegáveis por teclado e leitor de tela, com resumo estatístico exato | `ode-iris` | 05/04/2027 → 18/04/2027 (2 sem.) | especificado |
-| 02 | **Lucid** · Accessible Document Engine | pacote | Audita PDFs e DOCX e gera HTML com origem e avisos de lacunas | [ode-lucid](packages/ode-lucid) | 19/04/2027 → 02/05/2027 (2 sem.) | alpha; revisão com leitor de tela pendente |
+| 02 | **Lucid** · Accessible Document Engine | pacote | Audita PDFs e DOCX e gera HTML com origem e avisos de lacunas | [lucid-docs](packages/lucid-docs) · [PyPI](https://pypi.org/project/lucid-docs/) | 19/04/2027 → 02/05/2027 (2 sem.) | alpha; revisão com leitor de tela pendente |
 | 03 | **Clara** · Plain Language Intelligence | pacote | Mede a complexidade de textos públicos e confere se a revisão preservou fatos e prazos | `ode-clara` | 03/05/2027 → 09/05/2027 (1 sem.) | especificado |
 | 04 | **Veil** · Privacy & Personal Data Protection | pacote | Detecta e reduz a exposição acidental de dados pessoais em arquivos e textos, localmente | `ode-veil` | 10/05/2027 → 16/05/2027 (1 sem.) | especificado |
 | 05 | **Sentinel** · Consumer Safety Intelligence | pacote | Cruza produto e lote com recalls e alertas oficiais, indicando a data de atualização | `ode-sentinel` | 17/05/2027 → 30/05/2027 (2 sem.) | especificado |

@@ -42,7 +42,7 @@ versão aprovada no gate.
 
 ### 02 · Lucid — Accessible Document Engine
 
-**Natureza:** pacote · **Ciclo:** 19/04/2027 a 02/05/2027 (2 semanas) · **Repositório:** `ode-lucid`
+**Natureza:** pacote · **Ciclo:** 19/04/2027 a 02/05/2027 (2 semanas) · **Distribuição:** `lucid-docs`
 
 **Pergunta:** Como transformar documentos inacessíveis em alternativas consultáveis sem perder informação?
 
@@ -55,9 +55,10 @@ versão aprovada no gate.
 
 **Critério de liberação:** Origem de cada bloco recuperável; aviso de página não extraída; original preservado; revisão de HTML em leitor de tela.
 
-**Implementação (09/12/2026):** alpha independente em [packages/ode-lucid](packages/ode-lucid),
+**Implementação (09/12/2026):** alpha independente em [packages/lucid-docs](packages/lucid-docs),
 com CLI/API, extração PDF/DOCX, HTML, evidências JSON, testes e build. A revisão manual
-com leitor de tela está [pendente](packages/ode-lucid/ACCESSIBILITY.md); ainda não liberado.
+com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha no PyPI como
+`lucid-docs` (pré-release); a versão estável aguarda essa revisão.
 
 **Depois da v0.1:** OCR local, extração de tabelas e fórmulas, revisão de alt text, remediação PDF/UA e integração com leitores de tela.
 

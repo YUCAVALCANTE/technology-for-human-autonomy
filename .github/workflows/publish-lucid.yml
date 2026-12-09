@@ -1,5 +1,5 @@
-name: Publish ode-lucid
-# Publica o ode-lucid no PyPI quando uma tag lucid-v<versão> é enviada.
+name: Publish lucid-docs
+# Publica o lucid-docs no PyPI quando uma tag lucid-v<versão> é enviada.
 # Usa Trusted Publishing (OIDC): não há token guardado no repositório.
 on:
   push:
@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/ode-lucid
+      url: https://pypi.org/p/lucid-docs
     permissions:
       id-token: write
     defaults:
       run:
-        working-directory: packages/ode-lucid
+        working-directory: packages/lucid-docs
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,4 +34,4 @@ jobs:
       - run: twine check --strict dist/*
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: packages/ode-lucid/dist/
+          packages-dir: packages/lucid-docs/dist/
