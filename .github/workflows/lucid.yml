@@ -1,0 +1,52 @@
+name: Lucid CI
+on:
+  push:
+    branches: [main]
+    paths: ['packages/ode-lucid/**', '.github/workflows/lucid.yml']
+  pull_request:
+    paths: ['packages/ode-lucid/**', '.github/workflows/lucid.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: packages/ode-lucid
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest -q
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Install wheel in clean environment
+        run: |
+          python -m venv /tmp/lucid-wheel
+          /tmp/lucid-wheel/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/lucid-wheel/bin/python -c "import ode_lucid; print(ode_lucid.__version__)"
+          /tmp/lucid-wheel/bin/ode-lucid --help
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ode-lucid-dist
+          path: packages/ode-lucid/dist/

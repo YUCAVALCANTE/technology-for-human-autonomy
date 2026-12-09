@@ -55,6 +55,10 @@ versão aprovada no gate.
 
 **Critério de liberação:** Origem de cada bloco recuperável; aviso de página não extraída; original preservado; revisão de HTML em leitor de tela.
 
+**Implementação (09/12/2026):** alpha independente em [packages/ode-lucid](packages/ode-lucid),
+com CLI/API, extração PDF/DOCX, HTML, evidências JSON, testes e build. A revisão manual
+com leitor de tela está [pendente](packages/ode-lucid/ACCESSIBILITY.md); ainda não liberado.
+
 **Depois da v0.1:** OCR local, extração de tabelas e fórmulas, revisão de alt text, remediação PDF/UA e integração com leitores de tela.
 
 ### 03 · Clara — Plain Language Intelligence
