@@ -48,7 +48,7 @@ def docx(tmp_path):
     doc.add_heading("Introdução", level=1)
     doc.add_paragraph("")
     doc.add_paragraph("Texto com acentuação & <script>exemplo</script>")
-    doc.add_table(rows=1, cols=1).cell(0, 0).text = "Tabela não suportada"
+    doc.add_table(rows=1, cols=1).cell(0, 0).text = "Tabela sem cabeçalho"
     doc.add_heading("Conclusão", level=3)
     doc.save(source)
     return source
@@ -89,6 +89,7 @@ def test_pdf_text_and_unextractable_page(pdf, tmp_path):
 def test_docx_paragraph_provenance_and_limits(docx, tmp_path):
     data, html = report(docx, tmp_path)
     blocks = data["units"][0]["blocks"]
+    blocks = [block for block in blocks if block["table"] is None]
     assert [block["paragraph"] for block in blocks] == [1, 3, 4]
     assert blocks[1]["locator"] == "word/document.xml:body/p[3]"
     assert blocks[0]["heading_level"] == 1
@@ -214,3 +215,75 @@ def test_library_diagnostics_do_not_leak_text(pdf, tmp_path, monkeypatch, caplog
     convert(pdf, tmp_path / "report")
     assert "PRIVATE" not in caplog.text
     assert logger.disabled == previous
+
+
+def test_docx_table_with_header(tmp_path):
+    from docx.oxml import OxmlElement
+
+    source = tmp_path / "table.docx"
+    doc = Document()
+    table = doc.add_table(rows=3, cols=2)
+    for row, values in enumerate([("Item", "Preço <b>"), ("Café", "R$ 5"), ("Pão", "R$ 1")]):
+        for col, value in enumerate(values):
+            table.cell(row, col).text = value
+    header = table.rows[0]._tr.get_or_add_trPr()
+    header.append(OxmlElement("w:tblHeader"))
+    table.cell(2, 0).merge(table.cell(2, 1))
+    doc.save(source)
+    data, html = report(source, tmp_path)
+    block = data["units"][0]["blocks"][0]
+    assert block["locator"] == "word/document.xml:body/tbl[1]"
+    assert block["header_rows"] == 1
+    assert block["rows"][:2] == [["Item", "Preço <b>"], ["Café", "R$ 5"]]
+    assert '<th scope="col">Item</th>' in html
+    assert "<thead>" in html and "<tbody>" in html
+    assert "Preço &lt;b&gt;" in html
+    assert any("mescladas" in warning for warning in data["units"][0]["warnings"])
+    assert not any("cabeçalho associado" in w for w in data["units"][0]["warnings"])
+
+
+def test_docx_table_without_header_is_reported(docx, tmp_path):
+    data, html = report(docx, tmp_path)
+    tables = [block for block in data["units"][0]["blocks"] if block["table"]]
+    assert tables[0]["rows"] == [["Tabela sem cabeçalho"]]
+    assert "<th" not in html
+    assert any("cabeçalho associado" in w for w in data["units"][0]["warnings"])
+
+
+def test_size_limit_refuses_before_reading(pdf, tmp_path):
+    with pytest.raises(DocumentError, match="excede"):
+        convert(pdf, tmp_path / "report", max_megabytes=0.0001)
+    assert not (tmp_path / "report").exists()
+
+
+def test_page_limit(pdf, tmp_path):
+    with pytest.raises(DocumentError, match="mais de 1 páginas"):
+        convert(pdf, tmp_path / "report", max_pages=1)
+    assert convert(pdf, tmp_path / "ok", max_pages=2).exists()
+
+
+def test_docx_expanded_size_limit(tmp_path):
+    import zipfile
+
+    source = tmp_path / "bomb.docx"
+    Document().save(source)
+    with zipfile.ZipFile(source, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/media/filler.bin", b"x" * 3_000_000)
+    assert source.stat().st_size < 100_000
+    with pytest.raises(DocumentError, match="descompactado"):
+        convert(source, tmp_path / "report", max_megabytes=0.5)
+
+
+def test_invalid_limits(pdf, tmp_path):
+    with pytest.raises(DocumentError, match="positivos"):
+        convert(pdf, tmp_path / "report", max_pages=0)
+
+
+def test_cli_limit_flag(pdf, tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-m", "lucid_docs", str(pdf), str(tmp_path / "cli"), "--max-pages", "1"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2
+    assert "PDF" in result.stderr

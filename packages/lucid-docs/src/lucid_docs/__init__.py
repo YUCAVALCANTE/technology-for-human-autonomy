@@ -1,6 +1,6 @@
 """Local document extraction with explicit provenance and gaps."""
 
-from .engine import DocumentError, convert
+from .engine import MAX_MEGABYTES, MAX_PAGES, DocumentError, convert
 
-__version__ = "0.1.0a2"
-__all__ = ["DocumentError", "convert"]
+__version__ = "0.1.0a3"
+__all__ = ["MAX_MEGABYTES", "MAX_PAGES", "DocumentError", "convert"]

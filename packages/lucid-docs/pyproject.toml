@@ -4,14 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lucid-docs"
-version = "0.1.0a2"
-description = "Local PDF and DOCX evidence extraction and semantic HTML"
+version = "0.1.0a3"
+description = "Turn PDF and DOCX files into accessible HTML locally, with the source of every block and explicit warnings for gaps"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{name = "Yury Cavalcante"}]
+keywords = ["accessibility", "a11y", "pdf", "docx", "html", "screen-reader", "wcag", "document-conversion", "provenance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business",
+    "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Adaptive Technologies",
+    "Typing :: Typed",
+]
 dependencies = ["pypdf>=5,<7", "python-docx>=1.2,<2"]
+
+[project.urls]
+Homepage = "https://github.com/YUCAVALCANTE/technology-for-human-autonomy/tree/main/packages/lucid-docs"
+Documentation = "https://github.com/YUCAVALCANTE/technology-for-human-autonomy/blob/main/packages/lucid-docs/README.md"
+Issues = "https://github.com/YUCAVALCANTE/technology-for-human-autonomy/issues/2"
+Changelog = "https://github.com/YUCAVALCANTE/technology-for-human-autonomy/blob/main/packages/lucid-docs/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "reportlab>=4", "build", "twine"]
