@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lucid-docs"
-version = "0.1.0a3"
+version = "0.1.0a4"
 description = "Turn PDF and DOCX files into accessible HTML locally, with the source of every block and explicit warnings for gaps"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -43,6 +43,8 @@ class Block:
     table: int | None = None
     rows: list[list[str]] | None = None
     header_rows: int = 0
+    list_kind: str | None = None
+    list_level: int | None = None
 
 
 @dataclass
@@ -113,6 +115,7 @@ def _table(element: Any, document: Any, number: int, unit: Unit) -> Block:
     rows: list[list[str]] = []
     header_rows = 0
     merged = nested = False
+    flags: set[str] = set()
     for row_number, tr in enumerate(element.xpath("./w:tr"), 1):
         if row_number == header_rows + 1 and tr.xpath("./w:trPr/w:tblHeader"):
             marks = tr.xpath("./w:trPr/w:tblHeader/@w:val")
@@ -124,7 +127,9 @@ def _table(element: Any, document: Any, number: int, unit: Unit) -> Block:
                 merged = True
             if tc.xpath(".//w:tbl"):
                 nested = True
-            cells.append("\n".join(Paragraph(p, document).text for p in tc.xpath("./w:p")))
+            texts = [_paragraph_text(p) for p in tc.xpath("./w:p")]
+            flags |= set().union(*(found for _, found in texts))
+            cells.append("\n".join(text for text, _ in texts))
         rows.append(cells)
     if not header_rows:
         unit.warnings.append(
@@ -138,6 +143,12 @@ def _table(element: Any, document: Any, number: int, unit: Unit) -> Block:
         )
     if nested:
         unit.warnings.append(f"Tabela {number}: tabelas aninhadas não extraídas.")
+    if flags:
+        unit.warnings.append(
+            f"Tabela {number}: tem alterações controladas, campos ou controles não "
+            "preenchidos; inserções aparecem aceitas, campos com o último valor calculado. "
+            "Confira no original."
+        )
     text = "\n".join("\t".join(cells) for cells in rows)
     return Block(
         f"table-{number}",
@@ -147,6 +158,91 @@ def _table(element: Any, document: Any, number: int, unit: Unit) -> Block:
         rows=rows,
         header_rows=header_rows,
     )
+
+
+# Subtrees whose text is not part of the visible, accepted document.
+_SKIP = {
+    qn("w:pPr"),
+    qn("w:rPr"),
+    qn("w:del"),
+    qn("w:moveFrom"),
+    qn("w:txbxContent"),
+    qn("w:instrText"),
+    qn("w:delInstrText"),
+    "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback",
+}
+_REVISIONS = {qn("w:ins"), qn("w:del"), qn("w:moveTo"), qn("w:moveFrom")}
+_FIELDS = {qn("w:fldSimple"), qn("w:fldChar")}
+
+
+def _paragraph_text(element: Any) -> tuple[str, set[str]]:
+    """Visible text of a w:p with tracked changes accepted, plus what needs a warning.
+
+    python-docx's Paragraph.text skips runs inside insertions, fields and inline
+    content controls; reading every w:t in document order keeps them.
+    """
+    parts: list[str] = []
+    flags: set[str] = set()
+
+    def walk(node: Any) -> None:
+        for child in node:
+            tag = child.tag
+            if tag in _REVISIONS:
+                flags.add("revision")
+            if tag in _FIELDS:
+                flags.add("field")
+            if tag in _SKIP:
+                continue
+            # Unknown elements are plain lxml nodes without the w: prefix map; use find.
+            placeholder = f"{qn('w:sdtPr')}/{qn('w:showingPlcHdr')}"
+            if tag == qn("w:sdt") and child.find(placeholder) is not None:
+                flags.add("placeholder")
+                continue
+            if tag == qn("w:t"):
+                parts.append(child.text or "")
+            elif tag == qn("w:tab"):
+                parts.append("\t")
+            elif tag in (qn("w:br"), qn("w:cr")):
+                parts.append("\n")
+            elif tag == qn("w:noBreakHyphen"):
+                parts.append("-")
+            walk(child)
+
+    walk(element)
+    return "".join(parts), flags
+
+
+def _numbering_format(document: Any, num_id: str, level: int) -> str | None:
+    try:
+        numbering = document.part.numbering_part.element
+    except Exception:
+        return None
+    abstract = numbering.xpath(f'./w:num[@w:numId="{num_id}"]/w:abstractNumId/@w:val')
+    if not abstract:
+        return None
+    formats = numbering.xpath(
+        f'./w:abstractNum[@w:abstractNumId="{abstract[0]}"]/w:lvl[@w:ilvl="{level}"]'
+        "/w:numFmt/@w:val"
+    )
+    return str(formats[0]) if formats else None
+
+
+def _list_info(element: Any, style: Any, document: Any) -> tuple[str, int] | None:
+    """Bullet or numbered list item, from the paragraph or its style chain."""
+    num_ids = element.xpath("./w:pPr/w:numPr/w:numId/@w:val")
+    levels = element.xpath("./w:pPr/w:numPr/w:ilvl/@w:val")
+    current = style
+    while not num_ids and current is not None:
+        num_ids = current.element.xpath("./w:pPr/w:numPr/w:numId/@w:val")
+        levels = levels or current.element.xpath("./w:pPr/w:numPr/w:ilvl/@w:val")
+        current = current.base_style
+    if not num_ids or num_ids[0] == "0":
+        return None
+    level = int(levels[0]) if levels and str(levels[0]).isdigit() else 0
+    kind = _numbering_format(document, str(num_ids[0]), level)
+    if kind == "none":
+        return None
+    return ("bullet" if kind == "bullet" else "ordered"), min(level, 8)
 
 
 def _docx(data: bytes, max_bytes: int) -> tuple[list[Unit], list[str]]:
@@ -164,15 +260,17 @@ def _docx(data: bytes, max_bytes: int) -> tuple[list[Unit], list[str]]:
         if child.tag == qn("w:p"):
             paragraph_number += 1
             paragraph = Paragraph(child, document)
-            # Paragraph.text includes hyperlink display text in python-docx >=1.2.
-            text = paragraph.text
+            text, flags = _paragraph_text(child)
             locator = f"word/document.xml:body/p[{paragraph_number}]"
             heading = None
             style = paragraph.style
-            if style is not None and style.name and style.name.startswith("Heading "):
+            if style is not None and style.name == "Title":
+                heading = 1
+            elif style is not None and style.name and style.name.startswith("Heading "):
                 suffix = style.name.removeprefix("Heading ")
                 if suffix.isdigit():
                     heading = min(max(int(suffix), 1), 9)
+            listing = None if heading else _list_info(child, style, document)
             if text.strip():
                 unit.blocks.append(
                     Block(
@@ -181,7 +279,24 @@ def _docx(data: bytes, max_bytes: int) -> tuple[list[Unit], list[str]]:
                         locator,
                         paragraph=paragraph_number,
                         heading_level=heading,
+                        list_kind=listing[0] if listing else None,
+                        list_level=listing[1] if listing else None,
                     )
+                )
+            if "revision" in flags:
+                unit.warnings.append(
+                    f"Parágrafo {paragraph_number}: tem alterações controladas; o texto mostra "
+                    "as inserções como aceitas e omite as exclusões. Confira no original."
+                )
+            if "field" in flags:
+                unit.warnings.append(
+                    f"Parágrafo {paragraph_number}: tem campo (data, número ou referência); "
+                    "o texto mostra o último valor calculado pelo Word."
+                )
+            if "placeholder" in flags:
+                unit.warnings.append(
+                    f"Parágrafo {paragraph_number}: controle de conteúdo não preenchido; "
+                    "o texto de exemplo foi omitido."
                 )
             if child.xpath(".//w:drawing | .//w:pict | .//w:object | .//m:oMath"):
                 unit.warnings.append(
@@ -199,8 +314,10 @@ def _docx(data: bytes, max_bytes: int) -> tuple[list[Unit], list[str]]:
         unit.warnings.append("Nenhum parágrafo textual extraído; consulte o original.")
     return [unit], [
         "DOCX não tem paginação estável: a origem usa o índice do parágrafo ou da tabela no "
-        "XML, incluindo parágrafos vazios. Tabelas simples são reconstruídas; células "
-        "mescladas, cabeçalhos, rodapés, notas, comentários, revisões, listas e imagens não."
+        "XML, incluindo parágrafos vazios. Tabelas simples e listas são reconstruídas; "
+        "alterações controladas aparecem aceitas e campos mostram o último valor calculado, "
+        "sempre com aviso. Células mescladas, cabeçalhos, rodapés, notas, comentários e "
+        "imagens não são reconstruídos; a numeração das listas recomeça em cada lista."
     ]
 
 
@@ -237,6 +354,7 @@ def _html(evidence: Evidence, language: str) -> str:
         "#111;outline-offset:3px}.text,td,th{white-space:pre-wrap;overflow-wrap:anywhere}"
         "table{border-collapse:collapse;margin:1rem 0}caption{text-align:left;font-weight:600}"
         "td,th{border:1px solid #767676;padding:.3rem .5rem;text-align:left;vertical-align:top}"
+        ".origem{font-size:.8em;color:#4a4a4a;white-space:nowrap}.fonte{margin-top:-.5rem}"
         "</style>",
         '</head><body><a href="#content">Ir para o conteúdo</a>',
         "<header><h1>Alternativa textual do documento</h1>",
@@ -259,20 +377,46 @@ def _html(evidence: Evidence, language: str) -> str:
         )
         for warning in unit.warnings:
             parts.append(f"<p><strong>Aviso:</strong> {e(warning)}</p>")
+        open_list: str | None = None
         for block in unit.blocks:
-            # Keep the document outline valid even when source heading levels skip.
-            if block.rows is not None:
-                parts.extend(_table_html(block))
-                label = f"Origem: tabela {block.table} — {block.locator}"
-            else:
-                tag = "h3" if block.heading_level else "p"
-                parts.append(f'<{tag} class="text" id="{block.id}">{e(block.text)}</{tag}>')
-                label = f"Origem: parágrafo {block.paragraph} — {block.locator}"
+            kind = block.list_kind
+            if open_list and kind != open_list:
+                parts.append(f"</{'ul' if open_list == 'bullet' else 'ol'}>")
+                open_list = None
+            if kind and not open_list:
+                parts.append(f"<{'ul' if kind == 'bullet' else 'ol'}>")
+                open_list = kind
+            # A short visible mark with a descriptive name: screen readers say
+            # "parágrafo 3 no original" once, instead of a long locator per block.
             source = evidence.original
             if block.page:
                 source += f"#page={block.page}"
-                label = f"Origem: página {block.page}"
-            parts.append(f'<p><a href="{e(source)}">{e(label)}</a></p>')
+                name, mark = f"página {block.page} no original", f"pág. {block.page}"
+            elif block.table:
+                name, mark = f"tabela {block.table} no original", f"tabela {block.table}"
+            else:
+                name, mark = f"parágrafo {block.paragraph} no original", f"¶ {block.paragraph}"
+            link = (
+                f'<a class="origem" href="{e(source)}" aria-label="{e(name, quote=True)}" '
+                f'title="{e(block.locator, quote=True)}">{e(mark)}</a>'
+            )
+            if block.rows is not None:
+                parts.extend(_table_html(block))
+                parts.append(f'<p class="fonte">{link}</p>')
+            elif block.heading_level:
+                # Keep the document outline valid even when source heading levels skip.
+                parts.append(f'<h3 class="text" id="{block.id}">{e(block.text)}</h3>')
+                parts.append(f'<p class="fonte">{link}</p>')
+            else:
+                tag = "li" if kind else "p"
+                indent = (
+                    f' style="margin-left:{block.list_level * 1.5}em"' if block.list_level else ""
+                )
+                parts.append(
+                    f'<{tag} class="text" id="{block.id}"{indent}>{e(block.text)} {link}</{tag}>'
+                )
+        if open_list:
+            parts.append(f"</{'ul' if open_list == 'bullet' else 'ol'}>")
         parts.append("</section>")
     parts.append("</main></body></html>")
     return "\n".join(parts)
@@ -320,7 +464,7 @@ def convert(
             "Não foi possível ler o documento; verifique o formato e a integridade."
         ) from None
     evidence = Evidence(
-        "1.1", kind[1:], hashlib.sha256(data).hexdigest(), f"original{kind}", units, notices
+        "1.2", kind[1:], hashlib.sha256(data).hexdigest(), f"original{kind}", units, notices
     )
     staging = Path(tempfile.mkdtemp(prefix=".lucid-", dir=destination.parent))
     claimed = False

@@ -1,7 +1,7 @@
 # Lucid — Accessible Document Engine
 
 [English](README.md) · Implementação inicial da [issue #2](https://github.com/YUCAVALCANTE/technology-for-human-autonomy/issues/2).
-Versão **0.1.0a3**, ainda sem liberação estável: revisão com leitor de tela pendente.
+Versão **0.1.0a4**, ainda sem liberação estável: revisão com leitor de tela pendente.
 No PyPI como `lucid-docs`; a primeira alpha (0.1.0a1) saiu com o nome `ode-lucid`, hoje
 substituído. Pacote independente em `packages/lucid-docs` enquanto não ganha repositório próprio.
 Estrutura `src`, setuptools, licença, verificações e build derivados de
@@ -37,14 +37,15 @@ O relatório contém `index.html`, `evidence.json` e uma cópia byte a byte em
 fonte é lido uma vez e seu SHA-256 identifica exatamente a cópia analisada.
 O relatório contém o texto e o original: trate toda a pasta como documento sensível.
 
-## Evidências v1.1
+## Evidências v1.2
 
 `schema_version`, `format`, `sha256`, `original`, `warnings` e `units` são as chaves
 principais do JSON. Cada unidade tem `id`, `label`, `page`, `blocks` e `warnings`.
 Cada bloco tem `id`, `text`, `locator`, `page`, `paragraph`, `heading_level`, `table`,
-`rows` e `header_rows`; campos não aplicáveis são `null` (`header_rows` é `0`).
-Números de páginas, parágrafos e tabelas começam em 1. A v1.1 só acrescenta os campos
-de tabela à v1.0.
+`rows`, `header_rows`, `list_kind` (`bullet` ou `ordered`) e `list_level`; campos não
+aplicáveis são `null` (`header_rows` é `0`).
+Números de páginas, parágrafos e tabelas começam em 1. A v1.1 acrescentou os campos de
+tabela e a v1.2 os de lista; leitores anteriores continuam funcionando.
 
 - PDF: uma unidade por página, mesmo quando não extraída. Um bloco contém o texto
   da página sem inventar uma separação em parágrafos. `pdf:page=2` e o link
@@ -57,7 +58,14 @@ de tabela à v1.0.
   localiza a primeira tabela direta do corpo. Linhas marcadas no Word como "Repetir como
   linha de cabeçalho" viram cabeçalhos `<th>`. Tabela sem essa marcação, células mescladas
   e tabelas aninhadas geram aviso, em vez de o pacote adivinhar a estrutura.
-- Estilos Heading são registrados em `heading_level`; HTML apresenta títulos
+- Listas com marcadores e numeradas viram `<ul>` e `<ol>`, com o nível; a numeração
+  recomeça em cada lista.
+- Alterações controladas aparecem aceitas (inserções mantidas, exclusões omitidas), campos
+  mostram o último valor calculado e controles de conteúdo mantêm o texto preenchido; cada
+  caso gera aviso. Texto de exemplo de controle não preenchido é omitido, com aviso.
+- Cada bloco termina com um link curto para a origem (`¶ 3`, `pág. 2`), cujo nome acessível
+  diz para onde aponta; o localizador completo fica no `title` e no JSON.
+- O estilo Título e os estilos Heading são registrados em `heading_level`; HTML apresenta títulos
   extraídos como `h3` sob a seção `h2`, e inclui os títulos no índice.
 - Ausência de texto não prova ausência de camada textual: pode ser uma página
   vazia, imagem ou codificação não suportada. O aviso preserva essa incerteza.
