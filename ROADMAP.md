@@ -23,9 +23,9 @@ versão aprovada no gate.
 
 ## Projetos
 
-### 01 · Iris — Accessible Data Visualization
+### 01 · ChartVoice — Accessible Data Visualization
 
-**Natureza:** pacote · **Ciclo:** 05/04/2027 a 18/04/2027 (2 semanas) · **Repositório:** `iris-charts`
+**Natureza:** pacote · **Ciclo:** 05/04/2027 a 18/04/2027 (2 semanas) · **Repositório:** `chartvoice`
 
 **Pergunta:** Como permitir que uma pessoa explore dados e gráficos sem depender exclusivamente da visão?
 
@@ -62,9 +62,9 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 **Depois da v0.1:** OCR local, extração de tabelas e fórmulas, revisão de alt text, remediação PDF/UA e integração com leitores de tela.
 
-### 03 · Clara — Plain Language Intelligence
+### 03 · TextClaro — Plain Language Intelligence
 
-**Natureza:** pacote · **Ciclo:** 03/05/2027 a 09/05/2027 (1 semana) · **Repositório:** `clara-text`
+**Natureza:** pacote · **Ciclo:** 03/05/2027 a 09/05/2027 (1 semana) · **Repositório:** `textclaro`
 
 **Pergunta:** Como reduzir a complexidade de um texto sem alterar obrigações, valores e significado?
 
@@ -79,9 +79,9 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 **Depois da v0.1:** Sugestões via modelo local, análise sintática, leitura orientada a público, glossários setoriais, avaliação humana de compreensão.
 
-### 04 · Veil — Privacy & Personal Data Protection
+### 04 · DadoShield — Privacy & Personal Data Protection
 
-**Natureza:** pacote · **Ciclo:** 10/05/2027 a 16/05/2027 (1 semana) · **Repositório:** `veil-scan`
+**Natureza:** pacote · **Ciclo:** 10/05/2027 a 16/05/2027 (1 semana) · **Repositório:** `dadoshield`
 
 **Pergunta:** Como detectar e reduzir exposição acidental de dados pessoais antes de compartilhar arquivos?
 
@@ -96,9 +96,9 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 **Depois da v0.1:** XLSX, Parquet, reconhecimento de entidades, pseudonimização com chave gerenciada, análise de quase-identificadores, inspeção de metadados e integração CI.
 
-### 05 · Sentinel — Consumer Safety Intelligence
+### 05 · LoteAlert — Consumer Safety Intelligence
 
-**Natureza:** pacote · **Ciclo:** 17/05/2027 a 30/05/2027 (2 semanas) · **Repositório:** `sentinel-recall`
+**Natureza:** pacote · **Ciclo:** 17/05/2027 a 30/05/2027 (2 semanas) · **Repositório:** `lotealert`
 
 **Pergunta:** Como cruzar identificação e lote de um produto com alertas sanitários oficiais?
 
@@ -134,7 +134,7 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 **Critério de liberação:** Cinco serviços revisados, fontes e vigência acessíveis, situações desconhecidas explicitadas; publicação pública apenas após revisão.
 
-**Depois da v0.1:** Mais municípios e áreas, grafo normativo, integração com Clara/Lucid, revisão colaborativa e alertas de mudança normativa.
+**Depois da v0.1:** Mais municípios e áreas, grafo normativo, integração com TextClaro/Lucid, revisão colaborativa e alertas de mudança normativa.
 
 ### 07 · Asclepius — Open Medication Access Intelligence
 
@@ -212,7 +212,7 @@ com leitor de tela está [pendente](packages/lucid-docs/ACCESSIBILITY.md). Alpha
 
 **Pergunta:** Como aumentar a autonomia de profissionais com deficiência visual no trabalho com dados, código e documentos?
 
-**Escopo da v0.1:** Extensão ou painel de JupyterLab para DataFrames, estatísticas, gráficos simples e erros; somente leitura por padrão, atalhos acessíveis e saída textual. Iris/Lucid opcionais, sem dependência obrigatória de seus lançamentos.
+**Escopo da v0.1:** Extensão ou painel de JupyterLab para DataFrames, estatísticas, gráficos simples e erros; somente leitura por padrão, atalhos acessíveis e saída textual. ChartVoice/Lucid opcionais, sem dependência obrigatória de seus lançamentos.
 
 | Período | Entrega |
 |---|---|

@@ -17,4 +17,4 @@ Privacidade: minimizar dados e evitar informações pessoais em logs, exemplos e
 
 ## Integrações opcionais
 
-Iris e Lucid podem integrar Athena; Clara pode apoiar Civitas; Veil pode usar Alfa e proteger documentos; Sentinel e Asclepius compartilham padrões de proveniência, sem misturar decisões de saúde. Cada pacote deve operar e ser testado independentemente. APIs documentadas permitem substituição e evitam dependência obrigatória entre projetos.
+ChartVoice e Lucid podem integrar Athena; TextClaro pode apoiar Civitas; DadoShield pode usar Alfa e proteger documentos; LoteAlert e Asclepius compartilham padrões de proveniência, sem misturar decisões de saúde. Cada pacote deve operar e ser testado independentemente. APIs documentadas permitem substituição e evitam dependência obrigatória entre projetos.
